@@ -1,0 +1,7 @@
+Dockerfile
+.dockerignore
+run.sh
+*.env
+.git
+.idea
+.vscode

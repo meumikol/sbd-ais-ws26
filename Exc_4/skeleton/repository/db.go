@@ -80,10 +80,30 @@ func prepopulate(dbConn *gorm.DB) error {
 		return nil
 	}
 	// create drink menu
-	// todo create drinks
-	// todo create orders
-	// GORM documentation can be found here: https://gorm.io/docs/index.html
-
+	drinks := []model.Drink{
+		{Name: "Beer", Price: 3.50, Description: "Cold Austrian lager, 0.5l"},
+		{Name: "Spritzer", Price: 3.00, Description: "White wine with sparkling water"},
+		{Name: "Coffee", Price: 2.80, Description: "Freshly brewed Viennese Melange"},
+		{Name: "Lemonade", Price: 2.50, Description: "Homemade lemonade"},
+	}
+	// batch insert; GORM writes the generated IDs back into the slice
+	err = dbConn.Create(&drinks).Error
+	if err != nil {
+		return err
+	}
+	// create orders referencing the drinks above
+	orders := []model.Order{
+		{DrinkID: drinks[0].ID, Amount: 4},
+		{DrinkID: drinks[1].ID, Amount: 2},
+		{DrinkID: drinks[2].ID, Amount: 1},
+		{DrinkID: drinks[0].ID, Amount: 3},
+		{DrinkID: drinks[3].ID, Amount: 5},
+	}
+	err = dbConn.Create(&orders).Error
+	if err != nil {
+		return err
+	}
+	slog.Info("Database prepopulated", slog.Int("drinks", len(drinks)), slog.Int("orders", len(orders)))
 	return nil
 }
 
